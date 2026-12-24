@@ -136,7 +136,10 @@ public final class HrResultRenderer {
                 var e = fields.next();
                 JsonNode dept = deptById.get(e.getKey());
                 String id = dept == null ? "—" : dept.path("id").asText("—");
-                String leader = dept == null ? "—" : dept.path("leaderId").asText("—");
+                String leader = dept == null ? "" : dept.path("leaderName").asText("");
+                if (leader == null || leader.isBlank()) {
+                    leader = dept == null ? "" : dept.path("leaderId").asText("");
+                }
                 if (leader == null || leader.isBlank()) leader = "—";
                 long cnt = e.getValue().asLong(0);
                 double pct = total == 0 ? 0.0 : cnt * 100.0 / total;

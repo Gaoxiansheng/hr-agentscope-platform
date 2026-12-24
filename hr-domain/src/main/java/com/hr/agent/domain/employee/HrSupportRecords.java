@@ -11,7 +11,7 @@ public final class HrSupportRecords {
 
     private HrSupportRecords() {}
 
-    public record Department(String id, String name, String parentId, String leaderId, int headcountBudget) {}
+    public record Department(String id, String name, String parentId, String leaderId, String leaderName, int headcountBudget) {}
 
     public record Candidate(String id, String name, String phone, String email, String position,
                             String departmentId, String stage, String source, String interviewer,

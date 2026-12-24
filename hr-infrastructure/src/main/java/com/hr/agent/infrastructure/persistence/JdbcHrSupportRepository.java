@@ -26,9 +26,13 @@ public class JdbcHrSupportRepository implements HrSupportRepository {
 
     @Override
     public List<Department> findDepartments() {
-        return jdbc.queryForList("SELECT * FROM hr_department ORDER BY id").stream()
+        // leader_id 存的是员工 ID（如 E1002），联表解析出姓名，避免前端/答复里直接显示工号
+        String sql = "SELECT d.id, d.name, d.parent_id, d.leader_id, d.headcount_budget, e.name AS leader_name "
+                + "FROM hr_department d LEFT JOIN hr_employee e ON e.id = d.leader_id ORDER BY d.id";
+        return jdbc.queryForList(sql).stream()
                 .map(r -> new Department(RowSupport.str(r, "id"), RowSupport.str(r, "name"),
                         RowSupport.str(r, "parent_id"), RowSupport.str(r, "leader_id"),
+                        RowSupport.str(r, "leader_name"),
                         RowSupport.num(r, "headcount_budget"))).toList();
     }
 
