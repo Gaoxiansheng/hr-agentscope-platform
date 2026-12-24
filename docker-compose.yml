@@ -3,7 +3,7 @@ services:
     image: mysql:8.4
     container_name: hr-agent-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root}
       MYSQL_DATABASE: hr_agent
       MYSQL_USER: hr_agent
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hr_agent123}
