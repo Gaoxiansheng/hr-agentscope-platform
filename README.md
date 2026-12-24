@@ -30,23 +30,58 @@
 - **全链路流式**：WebFlux + SSE 推送类型化事件，前端零构建（原生 HTML/CSS/JS）实时渲染推理、工具调用、编排拓扑与审批交互；
 - **治理内建**：RBAC 三态权限（ALLOW / ASK / DENY）+ 工具调用审计 + AgentScope 原生 HITL 暂停/恢复 + 前后快照异动流水。
 
-> 以下界面截图均来自本系统真实运行页面（存放于 `docs/screenshots/`）。
-
 ---
 
 ## 🖼️ 界面预览
 
-| 智能体对话工作台 | 花名册管理 |
-|---|---|
-| ![智能体对话](docs/screenshots/01-chat.png) | ![花名册管理](docs/screenshots/02-roster.png) |
-| **入转调离** | **Skill 编排** |
-| ![入转调离](docs/screenshots/03-lifecycle.png) | ![Skill 编排](docs/screenshots/04-skill-orchestration.png) |
-| **RAG 制度库** | **权限与审计** |
-| ![RAG 制度库](docs/screenshots/05-rag-knowledge.png) | ![权限与审计](docs/screenshots/06-permission-audit.png) |
-| **架构与状态总览** | **GraphAgent 图拓扑 · LoopAgent 循环拓扑** |
-| ![架构与状态](docs/screenshots/07-architecture-overview.png) | ![编排拓扑](docs/screenshots/08-orchestration-topology.png) |
-| **已注册 Agent 注册表（Gateway 路由 + 编排智能体）** | **对话气泡内的执行过程折叠面板** |
-| ![Agent 注册表](docs/screenshots/09-agent-registry.png) | 工具调用默认折叠为一行「执行过程 · N 个工具调用」摘要，点击展开可见中文工具名、状态与格式化结果 |
+<sub>以下均为系统真实运行截图，点击图片可查看原图。</sub>
+
+<p align="center">
+  <a href="docs/screenshots/01-chat.png"><img src="docs/screenshots/01-chat.png" width="49%" alt="智能体对话工作台" /></a>&nbsp;
+  <a href="docs/screenshots/02-roster.png"><img src="docs/screenshots/02-roster.png" width="49%" alt="花名册管理" /></a>
+</p>
+<p align="center">
+  <sub><b>① 智能体对话工作台</b>　Gateway / Harness / Graph / Loop 多模式 · 类型化 SSE 事件流 · 运行架构侧栏</sub>
+  <sub>　|　</sub>
+  <sub><b>② 花名册管理</b>　分页查询 · 关键词/部门/状态筛选 · 统计卡片</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/03-lifecycle.png"><img src="docs/screenshots/03-lifecycle.png" width="49%" alt="入转调离" /></a>&nbsp;
+  <a href="docs/screenshots/04-skill-orchestration.png"><img src="docs/screenshots/04-skill-orchestration.png" width="49%" alt="Skill 编排" /></a>
+</p>
+<p align="center">
+  <sub><b>③ 入转调离</b>　入职 / 转正 / 调岗 / 离职 · 异动前后快照 · 流水时间线</sub>
+  <sub>　|　</sub>
+  <sub><b>④ Skill 编排</b>　MySQL 目录 + Workspace SKILL.md · SkillToolGroup 步骤 SSE 执行</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/05-rag-knowledge.png"><img src="docs/screenshots/05-rag-knowledge.png" width="49%" alt="RAG 制度库" /></a>&nbsp;
+  <a href="docs/screenshots/06-permission-audit.png"><img src="docs/screenshots/06-permission-audit.png" width="49%" alt="权限与审计" /></a>
+</p>
+<p align="center">
+  <sub><b>⑤ RAG 制度库</b>　InMemory / Qdrant 双后端 · 检索调试 · 文档管理自动重建索引</sub>
+  <sub>　|　</sub>
+  <sub><b>⑥ 权限与审计</b>　ALLOW / ASK / DENY 三态策略 · 工具调用审计日志</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/07-architecture-overview.png"><img src="docs/screenshots/07-architecture-overview.png" width="49%" alt="架构与状态总览" /></a>&nbsp;
+  <a href="docs/screenshots/08-orchestration-topology.png"><img src="docs/screenshots/08-orchestration-topology.png" width="49%" alt="GraphAgent 图拓扑与 LoopAgent 循环拓扑" /></a>
+</p>
+<p align="center">
+  <sub><b>⑦ 架构与状态总览</b>　ReAct / Harness / Memory / Compaction / MCP / Gateway 能力覆盖</sub>
+  <sub>　|　</sub>
+  <sub><b>⑧ GraphAgent 图拓扑 · LoopAgent 循环拓扑</b>　7 节点 13 条件边 · 4 步质量门禁环</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/09-agent-registry.png"><img src="docs/screenshots/09-agent-registry.png" width="72%" alt="已注册 Agent 注册表" /></a>
+</p>
+<p align="center">
+  <sub><b>⑨ 已注册 Agent 注册表</b>　Gateway 路由角色 + GraphAgent / LoopAgent 编排智能体 · 能力开关一览</sub>
+</p>
 
 ---
 
@@ -117,120 +152,36 @@
 
 ### 系统分层与组件
 
-```mermaid
-flowchart TB
-    subgraph Client["前端 · 零构建原生 HTML + CSS + JS"]
-        UI["智能体对话 · 花名册 · 入转调离 · Skill 编排<br/>RAG 制度库 · 权限与审计 · 架构与状态"]
-    end
+<p align="center">
+  <a href="docs/diagrams/architecture.svg"><img src="docs/diagrams/architecture.svg" alt="HR AgentScope Platform 系统分层架构图" width="100%" /></a>
+</p>
 
-    subgraph Trigger["hr-trigger 触发层"]
-        REST["HrController<br/>REST API"]
-        SSE["ChatSseController<br/>SSE 流 / 心跳 / HITL 恢复"]
-        RESOLVE["CurrentUserResolver<br/>X-HR-Role / X-HR-Permission-Mode"]
-    end
+| 分层 | 职责与核心组件 |
+|---|---|
+| **前端** | 原生 HTML + CSS + JS 零构建单页工作台：对话、花名册、入转调离、Skill 编排、RAG 制度库、权限与审计、架构与状态，消费 REST + SSE 流式事件 |
+| **hr-trigger** | `HrController`（REST）、`ChatSseController`（SSE 流 / 心跳 / 有限流终止 / HITL 恢复）、`CurrentUserResolver`（身份与权限模式头解析）、`ApiExceptionHandler` |
+| **hr-application** | `AgentChatService`（对话 / 确认 / 中断 / 状态）、`MultiAgentCollaborationService`、`SkillOrchestrationService`、`EmployeeApplicationService`、`RagApplicationService`、`GovernanceApplicationService` |
+| **hr-infrastructure** | AgentScope 装配：`AgentFactory`（ReAct / Harness）、`OrchestrationFactory`（Graph / Loop）、`AgentGateway`、`AgentRuntimeConfig`（记忆 / 压缩 / 卸载 / 状态存储）、`HrToolkitFactory` + 22 个 `@Tool`、`HrSecuredAgentTool`、`HrKnowledgeBase`、`MysqlSkillRepository`、`McpRegistry`、`AgentEventMapper`；以及 JDBC 仓储、Redis 缓存适配器 |
+| **hr-domain** | 零 Spring 依赖：`Employee` 聚合根、`EmploymentDomainService`（入转调离与快照）、`PermissionDomainService`（RBAC 三态决策与脱敏）、`SkillDefinition` / `PolicyDocument` 模型与仓储端口 |
+| **数据与中间件** | H2（默认）/ MySQL 8.4、Redis 7.4、Qdrant 1.15 / InMemoryStore、Workspace 文件系统（JSON 状态 / 记忆 / Skill / 人格）、Qwen / OpenAI / 离线 `LocalDemoModel` |
 
-    subgraph App["hr-application 应用层"]
-        CHAT["AgentChatService<br/>对话 · 确认 · 中断 · 状态"]
-        COLLAB["MultiAgentCollaborationService<br/>Planner → Executor → Reviewer"]
-        SKILLAPP["SkillOrchestrationService"]
-        EMP["EmployeeApplicationService"]
-        RAGAPP["RagApplicationService"]
-        GOV["GovernanceApplicationService"]
-    end
+### 原生 HITL 人工确认流程
 
-    subgraph Infra["hr-infrastructure 基础设施层 · AgentScope 装配"]
-        FACTORY["AgentFactory<br/>ReActAgent · HarnessAgent"]
-        ORC["OrchestrationFactory<br/>GraphAgent · LoopAgent"]
-        GW["AgentGateway<br/>GatewayBootstrap + ChatUiChannel"]
-        TOOLKIT["HrToolkitFactory / HrTools（22 个 @Tool）<br/>ToolGroup · SkillToolGroup · TodoTools"]
-        PERM["HrSecuredAgentTool · ConfirmationService<br/>PermissionContextState（ALLOW/ASK/DENY）"]
-        RUNTIME["AgentRuntimeConfig<br/>Memory · Compaction · Eviction · StateStore"]
-        RAG["HrKnowledgeBase<br/>SimpleKnowledge + InMemoryStore / QdrantStore"]
-        SKILLREPO["MysqlSkillRepository + Workspace SKILL.md"]
-        MCP["McpRegistry<br/>stdio / sse / streamableHttp"]
-        MAPPER["AgentEventMapper · AuditEventBus<br/>类型化 AgentEvent → SSE"]
-        REPO["JDBC 仓储适配器 · RedisCacheService"]
-    end
+<p align="center">
+  <a href="docs/diagrams/hitl-flow.svg"><img src="docs/diagrams/hitl-flow.svg" alt="AgentScope 原生 HITL 人工确认全链路流程图" width="100%" /></a>
+</p>
 
-    subgraph Domain["hr-domain 领域层（零 Spring 依赖）"]
-        AGG["Employee 聚合根 · EmploymentDomainService<br/>EmploymentEvent 异动快照"]
-        PDOM["PermissionDomainService<br/>RBAC 三态策略 · 字段脱敏"]
-        SKDOM["SkillDefinition / SkillStep<br/>制度模型 · 仓储端口"]
-    end
+<details>
+<summary><b>展开查看：一次对话请求的 6 步时序（文字版）</b></summary>
 
-    subgraph Data["数据与中间件"]
-        H2["H2（默认）/ MySQL 8.4"]
-        REDIS["Redis 7.4"]
-        QDRANT["Qdrant 1.15"]
-        FS["Workspace 文件系统<br/>JSON 状态 / 记忆 / Skill / 知识"]
-        LLM["Qwen / OpenAI / LocalDemoModel"]
-    end
+1. 浏览器 `POST /api/chat/stream`（`mode` + `message` + `sessionId` + 角色 / 权限模式）
+2. `ChatSseController` → `AgentChatService.chat()` → 按模式选择 `AgentGateway`（gateway）/ `ReActAgent`（react）/ `HarnessAgent`（harness）/ `GraphAgent` / `LoopAgent`，调用 `streamEvents(UserMessage, RuntimeContext)`
+3. Agent 推理产出 `ToolUseBlock`，工具装饰器 `HrSecuredAgentTool` 向 `PermissionDomainService` 请求决策：`DENY` 拒绝并审计 / `ALLOW` 直接执行 / `ASK` 触发原生暂停
+4. `RequireUserConfirmEvent` → `ConfirmationService` 注册待确认项 → `AgentEventMapper` 映射为 SSE `CONFIRM_REQUIRED` → 前端弹出审批弹窗（中文工具名、说明、参数键值）
+5. 用户批准 / 拒绝 → `POST /api/chat/confirm` → `ConfirmResult` → 按原模式（含 Gateway `gw-*` 会话键）恢复执行；重复或过期确认返回 409
+6. 工具真正执行：业务落库 + 异动前后快照 + 审计日志；事件流以 `TOOL_START` / `TOOL_RESULT` / `TEXT_DELTA` / `AGENT_END` / `DONE` 收尾，前端渲染 Markdown 并折叠「执行过程」面板
 
-    UI -->|"REST + SSE (text/event-stream)"| Trigger
-    REST --> RESOLVE --> App
-    SSE --> RESOLVE --> CHAT
-    REST --> App
-    CHAT --> GW
-    CHAT --> FACTORY
-    CHAT --> ORC
-    CHAT --> SKILLAPP
-    COLLAB --> FACTORY
-    COLLAB --> GW
-    SKILLAPP --> TOOLKIT
-    EMP --> AGG
-    GOV --> PDOM
-    RAGAPP --> RAG
-    FACTORY --> TOOLKIT
-    FACTORY --> RUNTIME
-    ORC --> TOOLKIT
-    ORC --> FACTORY
-    TOOLKIT --> PERM
-    GW --> FACTORY
-    PERM --> PDOM
-    GW --> MAPPER
-    MAPPER --> SSE
-    RAG --> QDRANT
-    SKILLAPP --> SKILLREPO
-    TOOLKIT --> MCP
-    REPO --> H2
-    REPO --> REDIS
-    RUNTIME --> FS
-    RUNTIME --> LLM
-    AGG --> REPO
-```
-
-### 一次对话请求的时序（含原生 HITL）
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant B as 浏览器 (SSE)
-    participant C as ChatSseController
-    participant S as AgentChatService
-    participant H as ReActAgent / HarnessAgent / GraphAgent / LoopAgent
-    participant T as HrTools (@Tool) + HrSecuredAgentTool
-    participant P as PermissionDomainService
-    participant D as MySQL / H2 / 文件状态
-
-    B->>C: POST /api/chat/stream {mode, message, sessionId, role}
-    C->>S: chat(req) → Flux<AgentEvent>
-    S->>H: streamEvents(UserMessage, RuntimeContext)
-    H->>H: 推理（模型 / LocalDemoModel）→ 产出 ToolUseBlock
-    H->>T: 调用工具（RuntimeContext 注入用户身份）
-    T->>P: 权限决策 ALLOW / ASK / DENY
-    alt DENY
-        P-->>T: 拒绝并审计
-    else ASK（敏感工具）
-        P-->>H: 触发 RequireUserConfirmEvent → 暂停
-        H-->>B: SSE CONFIRM_REQUIRED {replyId, toolCalls}
-        B->>C: POST /api/chat/confirm {sessionId, replyId, approved}
-        C->>S: confirm(...) → 按原模式恢复执行
-        S->>H: ChatUiChannel.send(SendOptions, List<Msg>)
-    end
-    T->>D: 业务落库 + 异动快照 + 审计日志
-    H-->>B: TOOL_START / TOOL_RESULT / TEXT_DELTA / AGENT_END / DONE
-    B->>B: Markdown 渲染 + 折叠「执行过程」面板
-```
+</details>
 
 ### 模块结构（6 个 Maven 模块）
 

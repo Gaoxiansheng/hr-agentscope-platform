@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect x="0.0" y="0.0" width="1280.0" height="250.0" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="40.0" y="38.0" font-size="20" font-weight="800" fill="#0f172a" text-anchor="start">原生 HITL 人工确认全链路</text>
+<text x="1240.0" y="38.0" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end">AgentScope RequireUserConfirmEvent → SSE → ConfirmResult 恢复执行</text>
+<rect x="40.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+<circle cx="62" cy="98" r="12" fill="#1d4ed8"/>
+<text x="62.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="81.0" y="102.0" font-size="12" font-weight="700" fill="#1d4ed8" text-anchor="start">权限决策 ASK</text>
+<text x="131.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">PermissionDomainService</text>
+<text x="131.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">角色策略 + 敏感工具</text>
+<line x1="226" y1="127.0" x2="240" y2="127.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="243.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+<circle cx="265" cy="98" r="12" fill="#4338ca"/>
+<text x="265.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">02</text>
+<text x="284.0" y="102.0" font-size="10.2" font-weight="700" fill="#4338ca" text-anchor="start">RequireUserConfirmEvent</text>
+<text x="334.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">Agent 挂起并注册待确认项</text>
+<text x="334.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">replyId + toolCalls</text>
+<line x1="429" y1="127.0" x2="443" y2="127.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="446.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.2"/>
+<circle cx="468" cy="98" r="12" fill="#0e7490"/>
+<text x="468.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">03</text>
+<text x="487.0" y="102.0" font-size="10.4" font-weight="700" fill="#0e7490" text-anchor="start">SSE CONFIRM_REQUIRED</text>
+<text x="537.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">前端审批弹窗</text>
+<text x="537.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">中文工具名 · 说明 · 参数键值</text>
+<line x1="632" y1="127.0" x2="646" y2="127.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="649.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.2"/>
+<circle cx="671" cy="98" r="12" fill="#15803d"/>
+<text x="671.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">04</text>
+<text x="690.0" y="102.0" font-size="12" font-weight="700" fill="#15803d" text-anchor="start">POST /api/chat/confirm</text>
+<text x="740.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">人工批准 / 拒绝</text>
+<text x="740.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">按钮禁用防重复提交</text>
+<line x1="835" y1="127.0" x2="849" y2="127.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="852.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.2"/>
+<circle cx="874" cy="98" r="12" fill="#c2410c"/>
+<text x="874.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">05</text>
+<text x="893.0" y="102.0" font-size="10.2" font-weight="700" fill="#c2410c" text-anchor="start">ConfirmResult 恢复</text>
+<text x="943.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">按原模式恢复执行</text>
+<text x="943.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">Gateway · Graph · Loop · ReAct</text>
+<line x1="1038" y1="127.0" x2="1052" y2="127.0" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1055.0" y="76.0" width="183.0" height="102.0" rx="12" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1.2"/>
+<circle cx="1077" cy="98" r="12" fill="#be185d"/>
+<text x="1077.0" y="102.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">06</text>
+<text x="1096.0" y="102.0" font-size="12" font-weight="700" fill="#be185d" text-anchor="start">工具执行落库 + 审计</text>
+<text x="1146.5" y="134.0" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle">员工状态变更 · 异动前后快照</text>
+<text x="1146.5" y="152.0" font-size="10" font-weight="normal" fill="#64748b" text-anchor="middle">审计日志 · 重复确认 409</text>
+<rect x="40.0" y="196.0" width="1200.0" height="36.0" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+<text x="640.0" y="218.5" font-size="11" font-weight="normal" fill="#9a3412" text-anchor="middle">关键实现：HrSecuredAgentTool extends ToolBase 精准接管 ASK 规则 · ConfirmationService 按「会话 + 工具」一次性批准（兼容 Gateway gw-* 会话键）· 只读查询不弹窗</text>
+</svg>
