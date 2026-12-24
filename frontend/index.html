@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR AgentScope Platform · 人事智能体工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='43' font-size='26' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3EHR%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+<div class="app">
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">HR</div>
+      <div>
+        <div class="brand-title">AgentScope 人事平台</div>
+        <div class="brand-sub">Java 2.0 · ReAct + Harness</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="chat">💬 智能体对话</button>
+      <button class="nav-item" data-page="roster">👥 花名册管理</button>
+      <button class="nav-item" data-page="lifecycle">🔄 入转调离</button>
+      <button class="nav-item" data-page="skills">🧩 Skill 编排</button>
+      <button class="nav-item" data-page="rag">📚 RAG 制度库</button>
+      <button class="nav-item" data-page="governance">🛡️ 权限与审计</button>
+      <button class="nav-item" data-page="status">⚙️ 架构与状态</button>
+    </nav>
+
+    <div class="identity">
+      <div class="side-section" style="padding:0 0 4px">调用身份（RBAC）</div>
+      <label>角色</label>
+      <select id="roleSelect">
+        <option value="hr_admin">HR 管理员 (HR_ADMIN)</option>
+        <option value="hr_manager">人事经理 (HR_MANAGER)</option>
+        <option value="hr_specialist">人事专员 (HR_SPECIALIST)</option>
+        <option value="dept_manager">部门经理 (DEPT_MANAGER)</option>
+        <option value="auditor">审计员 (AUDITOR)</option>
+        <option value="employee">普通员工 (EMPLOYEE)</option>
+      </select>
+      <label>权限模式</label>
+      <select id="modeSelect">
+        <option value="ACCEPT_EDITS">ACCEPT_EDITS（自动放行编辑）</option>
+        <option value="DEFAULT">DEFAULT（敏感操作审批）</option>
+        <option value="EXPLORE">EXPLORE（只读探索）</option>
+        <option value="DONT_ASK">DONT_ASK（不询问）</option>
+        <option value="BYPASS">BYPASS（绕过权限）</option>
+      </select>
+    </div>
+
+    <div class="side-section">会话历史</div>
+    <div class="session-list" id="sessionList"></div>
+    <button class="btn sm" id="newSessionBtn" style="background:#1e293b;color:#cbd5e1;border-color:#334155">＋ 新建会话</button>
+
+    <div class="sidebar-footer">SSE 流式 · AgentScope Java 2.0.5<br/>DDD 分层 · MySQL / Redis / Qdrant</div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">智能体对话</h1>
+        <div class="subtitle" id="pageSubtitle">Gateway 路由 · HarnessAgent / ReActAgent / GraphAgent / LoopAgent · 类型化事件流</div>
+      </div>
+      <div class="badge-row" id="topBadges">
+        <span class="badge blue">AgentScope 2.0.5</span>
+        <span class="badge green" id="ragBadge">RAG</span>
+        <span class="badge" id="storeBadge">State</span>
+      </div>
+    </header>
+
+    <!-- 对话页 -->
+    <section class="page" id="page-chat">
+      <div class="chat-layout">
+        <div class="card chat-main">
+          <div class="chat-controls">
+            <select class="select" id="chatMode" style="min-width:140px">
+              <option value="gateway">Gateway 路由（推荐）</option>
+              <option value="harness">HarnessAgent 直连</option>
+              <option value="react">ReActAgent 直连</option>
+              <option value="graph">GraphAgent 图编排（条件路由）</option>
+              <option value="loop">LoopAgent 迭代环（质量门禁）</option>
+              <option value="collaborate">多智能体协作（Planner→Executor→Reviewer）</option>
+            </select>
+            <select class="select" id="agentSelect" style="min-width:180px"></select>
+            <span class="badge purple" id="streamState">READY</span>
+            <button class="btn sm ghost" id="clearChatBtn" style="margin-left:auto">清空当前视图</button>
+          </div>
+          <div class="messages" id="messages">
+            <div class="msg assistant">
+              <div class="avatar">AI</div>
+              <div class="bubble">你好！我是基于 <b>AgentScope Java 2.0</b> 的人事智能体。
+
+我可以查询花名册、办理入职/转正/调岗/离职、检索人事制度、生成统计报表并执行合规审计。所有工具调用都经过 RBAC 权限校验与审计留痕，敏感操作会在这里弹出确认框。
+
+试试点击下方快捷提问，或直接输入你的需求。</div>
+            </div>
+          </div>
+          <div class="quick-prompts" id="quickPrompts">
+            <button class="chip">统计各部门人数</button>
+            <button class="chip">统计各部门人数 + 实习期手册和注意事项</button>
+            <button class="chip">查询研发中心花名册</button>
+            <button class="chip">查询 E1008 的档案与年假余额</button>
+            <button class="chip">试用期多久？转正需要什么条件？</button>
+            <button class="chip">离职交接清单有哪些？</button>
+            <button class="chip">办理 E1017 转正</button>
+            <button class="chip">将 E1011 调岗到产品与设计部</button>
+            <button class="chip">查询审计日志</button>
+            <button class="chip">查询研发中心花名册 + 离职交接清单</button>
+          </div>
+          <div class="chat-input">
+            <textarea class="textarea" id="chatInput" placeholder="输入人事业务问题，例如：帮我统计各部门人数 / 办理 E1017 转正 / 试用期规定是什么？"></textarea>
+            <button class="btn primary" id="sendBtn">发送</button>
+            <button class="btn" id="stopBtn" style="display:none">停止</button>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="card">
+            <div class="card-header"><h2>SSE 事件流</h2><span class="badge blue" id="eventCount">0</span></div>
+            <div class="card-body event-log" id="eventLog"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>运行架构</h2></div>
+            <div class="card-body" id="architectureMini" style="font-size:12px;color:var(--muted)">加载中…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 花名册页 -->
+    <section class="page hidden" id="page-roster">
+      <div class="grid-4" id="rosterStats" style="margin-bottom:16px"></div>
+      <div class="card">
+        <div class="card-header">
+          <h2>员工花名册</h2>
+          <div class="toolbar">
+            <input class="input" id="empKeyword" placeholder="姓名 / 工号 / 岗位" />
+            <select class="select" id="empDept"><option value="">全部部门</option></select>
+            <select class="select" id="empStatus">
+              <option value="">全部状态</option>
+              <option value="PROBATION">试用期</option><option value="ACTIVE">在职</option>
+              <option value="ON_LEAVE">休假中</option><option value="TRANSFERRING">调岗中</option>
+              <option value="OFFBOARDING">离职交接中</option><option value="LEFT">已离职</option>
+            </select>
+            <button class="btn primary sm" id="searchEmpBtn">查询</button>
+            <button class="btn sm" id="createEmpBtn">＋ 新增员工</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>工号</th><th>姓名</th><th>部门</th><th>岗位</th><th>职级</th><th>状态</th><th>入职日期</th><th>年假余额</th><th>操作</th></tr></thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="empTotal">共 0 条</span>
+          <div class="toolbar">
+            <button class="btn sm" id="prevPage">上一页</button>
+            <span id="pageIndicator">1 / 1</span>
+            <button class="btn sm" id="nextPage">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 入转调离页 -->
+    <section class="page hidden" id="page-lifecycle">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>办理入职</h2><span class="badge green">ONBOARDING</span></div>
+          <div class="card-body" id="formOnboarding"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>转正 / 调岗 / 离职</h2><span class="badge amber">HITL 审批</span></div>
+          <div class="card-body">
+            <div class="field"><label>员工工号或 ID</label><input class="input" id="lcEmployeeId" placeholder="如 E1017" /></div>
+            <div class="field"><label>操作类型</label>
+              <select class="select" id="lcAction">
+                <option value="regularize">转正 REGULARIZATION</option>
+                <option value="transfer">调岗 TRANSFER</option>
+                <option value="offboard">离职 OFFBOARDING</option>
+              </select>
+            </div>
+            <div id="lcDynamic"></div>
+            <button class="btn primary" id="lcSubmit">提交异动（写入前后快照）</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><h2>最近异动流水</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>时间</th><th>工号</th><th>类型</th><th>操作人</th><th>原因</th><th>变更前</th><th>变更后</th></tr></thead>
+          <tbody id="eventTableBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Skill 编排页 -->
+    <section class="page hidden" id="page-skills">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>Skill 目录（MySQL + Workspace SKILL.md）</h2></div>
+          <div class="card-body" id="skillList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Skill 编排执行（SSE）</h2><span class="badge purple">ToolGroup 按需激活</span></div>
+          <div class="card-body">
+            <div class="field"><label>选择 Skill</label><select class="select" id="skillSelect"></select></div>
+            <div class="field"><label>共享参数（JSON，自动按步骤工具 Schema 过滤）</label>
+              <textarea class="textarea" id="skillParams" rows="5">{"employeeId":"E1017","name":"张小明","departmentId":"D002","position":"高级Java工程师"}</textarea>
+            </div>
+            <button class="btn primary" id="runSkillBtn">执行 Skill 编排</button>
+            <div class="steps" id="skillSteps" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RAG 页 -->
+    <section class="page hidden" id="page-rag">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><h2>RAG 状态与检索测试</h2><span class="badge blue" id="ragBackend">Backend</span></div>
+        <div class="card-body">
+          <div id="ragStatus" style="font-size:12.5px;color:var(--muted);margin-bottom:12px"></div>
+          <div class="toolbar">
+            <input class="input" id="ragQuery" placeholder="输入制度问题，如：试用期多久？离职交接清单？" style="flex:1" />
+            <button class="btn primary" id="ragRetrieveBtn">检索</button>
+            <button class="btn" id="ragReindexBtn">重建索引</button>
+          </div>
+          <div id="ragResults" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>制度文档管理</h2><button class="btn primary sm" id="addPolicyBtn">＋ 新增制度</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>标题</th><th>分类</th><th>版本</th><th>操作</th></tr></thead>
+          <tbody id="policyTableBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- 权限与审计页 -->
+    <section class="page hidden" id="page-governance">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>三态权限策略（ALLOW / ASK / DENY）</h2></div>
+          <div class="card-body">
+            <div class="toolbar" style="margin-bottom:10px">
+              <select class="select" id="permRole"><option value="">全部角色</option></select>
+              <input class="input" id="permTool" placeholder="工具名" style="min-width:140px" />
+              <select class="select" id="permDecision"><option value="ASK">ASK</option><option value="DENY">DENY</option><option value="ALLOW">ALLOW</option></select>
+              <button class="btn primary sm" id="addPermBtn">新增策略</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>角色</th><th>工具</th><th>决策</th><th>说明</th><th></th></tr></thead>
+              <tbody id="permTableBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Agent 工具调用审计日志</h2><button class="btn sm" id="refreshAuditBtn">刷新</button></div>
+          <div class="card-body">
+            <div class="toolbar" style="margin-bottom:10px">
+              <input class="input" id="auditTool" placeholder="按工具名筛选" />
+              <button class="btn sm" id="auditFilterBtn">筛选</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>时间</th><th>工具</th><th>决策</th><th>用户</th><th>耗时</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 架构状态页 -->
+    <section class="page hidden" id="page-status">
+      <div id="statusContent">加载中…</div>
+    </section>
+  </main>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modalTitle">标题</h3><button class="btn ghost sm" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

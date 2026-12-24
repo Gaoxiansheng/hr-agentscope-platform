@@ -1,0 +1,21 @@
+# Build output
+target/
+*.class
+
+# Logs
+*.log
+logs/
+
+# AgentScope runtime state & generated workspace (templates live in hr-app/src/main/resources/workspace)
+.agentscope/
+
+# Local databases
+*.mv.db
+*.trace.db
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

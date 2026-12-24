@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.hr.agent</groupId>
+        <artifactId>hr-agentscope-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    <artifactId>hr-application</artifactId>
+    <description>应用服务层：人事用例、Agent 会话编排、Skill 编排、多智能体协作、RAG 管理</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.hr.agent</groupId>
+            <artifactId>hr-infrastructure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,119 @@
+server:
+  port: ${SERVER_PORT:8090}
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: hr-agentscope-platform
+  main:
+    allow-bean-definition-overriding: false
+  datasource:
+    # 默认使用 H2(MySQL 兼容模式) 零依赖启动；生产通过 SPRING_PROFILES_ACTIVE=prod 切换 MySQL
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:hr_agent;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  webflux:
+    static-path-pattern: /**
+  web:
+    resources:
+      static-locations: classpath:/static/, file:./frontend/
+
+# =============================================================================
+# 业务与 AgentScope 2.0 配置
+# =============================================================================
+hr:
+  workspace:
+    path: ${AGENTSCOPE_WORKSPACE:./.agentscope/workspace}
+    state-dir: ${AGENTSCOPE_STATE_DIR:./.agentscope/state}
+  agentscope:
+    # 模型 id 由 ModelRegistry 解析："dashscope:qwen-plus" / "openai:gpt-4o-mini" / "ollama:qwen2.5"
+    # 未配置 DASHSCOPE_API_KEY 时自动降级为本地规则式演示引擎（可离线跑通全链路）
+    primary-model: ${AGENTSCOPE_MODEL:dashscope:qwen-plus}
+    fallback-model: ${AGENTSCOPE_FALLBACK_MODEL:dashscope:qwen-max}
+    max-iters: ${AGENTSCOPE_MAX_ITERS:12}
+    max-retries: 2
+    compaction:
+      trigger-messages: 30
+      keep-messages: 10
+      flush-before-compact: true
+      offload-before-compact: true
+    memory:
+      flush-minutes: 10
+      consolidation-min-gap-hours: 2
+    tool-result-eviction:
+      max-result-chars: 80000
+      preview-chars: 2000
+  mysql:
+    enabled: ${HR_MYSQL_ENABLED:false}
+    url: ${HR_MYSQL_URL:jdbc:mysql://127.0.0.1:3306/hr_agent?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${HR_MYSQL_USERNAME:hr_agent}
+    secret: ${HR_MYSQL_SECRET:hr_agent123}
+  redis:
+    enabled: ${HR_REDIS_ENABLED:false}
+    host: ${HR_REDIS_HOST:127.0.0.1}
+    port: ${HR_REDIS_PORT:6379}
+    secret: ${HR_REDIS_SECRET:}
+    key-prefix: "hr-agent:"
+  qdrant:
+    enabled: ${HR_QDRANT_ENABLED:false}
+    location: ${HR_QDRANT_HOST:127.0.0.1}:${HR_QDRANT_GRPC_PORT:6334}
+    collection: hr_policy_kb
+    dimensions: 1024
+    secret: ${HR_QDRANT_SECRET:}
+  embedding:
+    provider: ${HR_EMBEDDING_PROVIDER:local}
+    dashscope-model: text-embedding-v3
+    dimensions: 1024
+  mcp:
+    servers: []
+    # 示例（取消注释以连接真实 MCP Server）：
+    # - name: hr-directory
+    #   transport: streamableHttp
+    #   url: http://127.0.0.1:9100/mcp
+    #   timeout-seconds: 30
+  sse:
+    heartbeat-seconds: 15
+
+logging:
+  level:
+    com.hr.agent: INFO
+    io.agentscope: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/hr_agent?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:hr_agent}
+    password: ${SPRING_DATASOURCE_PASSWORD:hr_agent123}
+  sql:
+    init:
+      mode: never
+
+hr:
+  mysql:
+    enabled: true
+  redis:
+    enabled: true
+  qdrant:
+    enabled: true

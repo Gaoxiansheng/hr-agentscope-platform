@@ -1,0 +1,40 @@
+package com.hr.agent.common;
+
+/**
+ * 前后端 SSE 事件协议：映射 AgentScope 的 32 种 AgentEventType 与业务编排事件。
+ */
+public enum SseEventType {
+    CONNECTED,
+    AGENT_START,
+    AGENT_END,
+    AGENT_RESULT,
+    TEXT_DELTA,
+    THINKING_DELTA,
+    TOOL_START,
+    TOOL_DELTA,
+    TOOL_RESULT,
+    MODEL_CALL_START,
+    MODEL_CALL_END,
+    CONFIRM_REQUIRED,
+    EXTERNAL_EXECUTION,
+    SUBAGENT_EXPOSED,
+    SKILL_STEP,
+    MCP_EVENT,
+    RAG_RETRIEVAL,
+    MEMORY_EVENT,
+    COMPACTION_EVENT,
+    AUDIT_EVENT,
+    ROUTE,
+    GRAPH_START,
+    GRAPH_NODE,
+    GRAPH_EDGE,
+    GRAPH_TOOL,
+    GRAPH_END,
+    LOOP_START,
+    LOOP_ITERATION,
+    LOOP_STEP,
+    LOOP_EVALUATE,
+    LOOP_END,
+    ERROR,
+    DONE
+}

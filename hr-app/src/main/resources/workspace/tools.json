@@ -1,0 +1,16 @@
+{
+  "allow": [
+    "hr_employee_query", "hr_employee_get", "hr_roster_stats", "hr_department_list",
+    "hr_employee_create", "hr_employee_update", "hr_employee_delete", "hr_onboarding",
+    "hr_regularization", "hr_transfer", "hr_offboarding", "hr_employment_history",
+    "hr_policy_retrieve", "hr_audit_query", "hr_skill_catalog", "hr_candidate_list",
+    "hr_leave_list", "hr_leave_apply", "hr_performance_list", "hr_training_list",
+    "hr_training_create", "hr_salary_summary", "todo_write",
+    "memory_search", "memory_get", "agent_spawn", "agent_send",
+    "load_skill_through_path", "reset_tools", "list_tools"
+  ],
+  "deny": [
+    "execute_shell_command", "write_file", "delete_file", "web_fetch"
+  ],
+  "mcpServers": {}
+}
