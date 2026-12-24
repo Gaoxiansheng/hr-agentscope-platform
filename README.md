@@ -141,7 +141,7 @@
 ### 6. 工程化与体验细节
 
 - **严格 DDD 分层**：6 个 Maven 模块，依赖单向 `trigger → application → infrastructure → domain → common`，领域层零 Spring 依赖；
-- **前后端 SSE 协议**：28 类类型化事件 + 心跳保活 + 有限流终止 + 阻塞调用 `boundedElastic` 卸载；
+- **前后端 SSE 协议**：32 类类型化事件 + 心跳保活 + 有限流终止 + 阻塞调用 `boundedElastic` 卸载；
 - **优雅的执行过程展示**：工具调用默认折叠为一行摘要（状态圆点 + 调用次数 + 中文工具名），点击展开查看每条调用的格式化结果，不再让原始 JSON 铺满聊天区；
 - **中文 Markdown 渲染**：前端轻量渲染器支持标题、列表、引用、代码块与**表格**（部门人数等统计结果直接以表格呈现）；
 - **自研离线模型 `LocalDemoModel`**：无 API Key 时驱动完整 ReAct 循环，支持一次响应多个 `ToolUseBlock`（多意图并行）、跨消息聚合工具结果、双层 JSON 解码与 Markdown 渲染，保证离线也能演示复合问题。
